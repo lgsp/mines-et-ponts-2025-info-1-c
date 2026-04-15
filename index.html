@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correction — Informatique I MPI 2025 · Mines-Ponts</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=JetBrains+Mono:wght@400;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #c9a84c;
+    --accent2: #e8c97a;
+    --text: #e8e4d9;
+    --text-muted: #8a8578;
+    --text-dim: #5a5650;
+    --red: #c94c4c;
+    --green: #4cad7e;
+    --blue: #4c82c9;
+    --purple: #9b6fc9;
+    --code-bg: #0a0c10;
+    --jury-bg: #1a1510;
+    --jury-border: #5a4520;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 60px;
+  }
+
+  header .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  header .subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+
+  aside::-webkit-scrollbar { width: 4px; }
+  aside::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 0 1.25rem 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 1.25rem;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--surface2); }
+
+  .nav-num {
+    font-size: 0.65rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    min-width: 28px;
+    text-align: center;
+  }
+
+  .nav-item.active .nav-num { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* ── Main ── */
+  main {
+    flex: 1;
+    max-width: 860px;
+    padding: 2.5rem 3rem;
+    overflow-y: auto;
+  }
+
+  /* ── Part header ── */
+  .part-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: none;
+  }
+
+  .part-header.visible { display: block; }
+
+  .part-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .part-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .part-desc {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-style: italic;
+  }
+
+  /* ── Question card ── */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    display: none;
+  }
+
+  .question-card.visible { display: block; }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .q-header:hover { background: #1f2330; }
+
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 2px 10px;
+    flex-shrink: 0;
+  }
+
+  .q-title {
+    flex: 1;
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .q-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  .badge-easy { background: #0d2a1d; color: var(--green); border: 1px solid #1d5a3a; }
+  .badge-med  { background: #1a150a; color: #c9a040; border: 1px solid #5a4520; }
+  .badge-hard { background: #2a0d0d; color: var(--red); border: 1px solid #5a1d1d; }
+
+  .chevron {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+  }
+
+  .q-header.open .chevron { transform: rotate(90deg); }
+
+  .q-body { padding: 1.25rem; display: none; }
+  .q-body.open { display: block; }
+
+  /* ── Statement ── */
+  .statement-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 4px 4px 0;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── Jury remark ── */
+  .jury-box {
+    background: var(--jury-bg);
+    border: 1px solid var(--jury-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.88rem;
+    color: #c4aa70;
+  }
+
+  .jury-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  /* ── Answer ── */
+  .answer-section h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+  }
+
+  .answer-section p {
+    margin-bottom: 0.8rem;
+    color: var(--text);
+  }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #c8d0e8;
+  }
+
+  .kw { color: #7eb8e8; }
+  .ty { color: #c9a84c; }
+  .cm { color: #5a6080; font-style: italic; }
+  .st { color: #7ead7e; }
+  .nu { color: #c9844c; }
+  .fn { color: #a0c0e8; }
+
+  /* ── Math ── */
+  .math {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--accent2);
+  }
+
+  .math-block {
+    display: block;
+    text-align: center;
+    margin: 1rem 0;
+    padding: 0.8rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--accent2);
+  }
+
+  /* ── Warning / tip ── */
+  .tip {
+    background: #0d1a10;
+    border: 1px solid #1d4a28;
+    border-left: 3px solid var(--green);
+    border-radius: 0 4px 4px 0;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #7ec898;
+  }
+
+  .warn {
+    background: #1a0d0d;
+    border: 1px solid #5a1d1d;
+    border-left: 3px solid var(--red);
+    border-radius: 0 4px 4px 0;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    color: #c87e7e;
+  }
+
+  /* ── Progress bar ── */
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    margin-bottom: 0.5rem;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.3s;
+  }
+
+  /* ── Welcome ── */
+  #welcome {
+    max-width: 680px;
+  }
+
+  .welcome-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .welcome-sub {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.25rem;
+  }
+
+  .part-overview {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .part-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .part-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  .part-card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .part-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+
+  .part-card-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .part-card-qs {
+    margin-top: 0.6rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  ul { padding-left: 1.5rem; margin-bottom: 0.8rem; }
+  li { margin-bottom: 0.3rem; }
+
+  .ai-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: linear-gradient(135deg, #1a1510, #251d0a);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 0.75rem;
+  }
+
+  .ai-btn:hover { background: var(--accent); color: var(--bg); }
+
+  .ai-output {
+    display: none;
+    margin-top: 0.75rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-style: italic;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .ai-output.visible { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .spinner {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border: 2px solid var(--accent);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Automate diagram */
+  .automaton {
+    overflow-x: auto;
+    margin: 1rem 0;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+
+  table { border-collapse: collapse; width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+  th, td { border: 1px solid var(--border); padding: 0.4rem 0.7rem; text-align: center; }
+  th { background: var(--surface2); color: var(--accent); }
+  td { color: var(--text-muted); }
+  td.accept { color: var(--green); background: #0a1a10; }
+  td.start { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">CCMP · Mines-Ponts 2025</div>
+  <div class="subtitle">Informatique I — Filière MPI</div>
+  <div class="header-right">
+    <span class="pill">34 questions</span>
+    <span class="pill">C lang</span>
+    <span class="pill">3h</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside>
+    <div class="nav-item active" onclick="showWelcome()" id="nav-welcome">
+      <span style="font-size:0.8rem">⌂</span> Accueil
+    </div>
+
+    <div class="section-title">Partie 1 — ABR</div>
+    <div class="nav-item" onclick="showQ(1)" id="nav-1"><span class="nav-num">1</span> Chaînes en C</div>
+    <div class="nav-item" onclick="showQ(2)" id="nav-2"><span class="nav-num">2</span> ASCII binaire/hex</div>
+    <div class="nav-item" onclick="showQ(3)" id="nav-3"><span class="nav-num">3</span> copie_chaine</div>
+    <div class="nav-item" onclick="showQ(4)" id="nav-4"><span class="nav-num">4</span> abr_creer_noeud</div>
+    <div class="nav-item" onclick="showQ(5)" id="nav-5"><span class="nav-num">5</span> abr_equilibre</div>
+    <div class="nav-item" onclick="showQ(6)" id="nav-6"><span class="nav-num">6</span> Complexité équilibre</div>
+    <div class="nav-item" onclick="showQ(7)" id="nav-7"><span class="nav-num">7</span> Nœuds minimaux</div>
+    <div class="nav-item" onclick="showQ(8)" id="nav-8"><span class="nav-num">8</span> Borne hauteur</div>
+    <div class="nav-item" onclick="showQ(9)" id="nav-9"><span class="nav-num">9</span> abr_rechercher</div>
+    <div class="nav-item" onclick="showQ(10)" id="nav-10"><span class="nav-num">10</span> Complexité recherche</div>
+    <div class="nav-item" onclick="showQ(11)" id="nav-11"><span class="nav-num">11</span> Intérêt équilibre</div>
+
+    <div class="section-title">Partie 2 — Ramasse-miettes</div>
+    <div class="nav-item" onclick="showQ(12)" id="nav-12"><span class="nav-num">12</span> Marquage</div>
+    <div class="nav-item" onclick="showQ(13)" id="nav-13"><span class="nav-num">13</span> rm_inserer_tete</div>
+    <div class="nav-item" onclick="showQ(14)" id="nav-14"><span class="nav-num">14</span> rm_creer_rm</div>
+    <div class="nav-item" onclick="showQ(15)" id="nav-15"><span class="nav-num">15</span> Marquer accessibles</div>
+    <div class="nav-item" onclick="showQ(16)" id="nav-16"><span class="nav-num">16</span> Libérer mémoire</div>
+    <div class="nav-item" onclick="showQ(17)" id="nav-17"><span class="nav-num">17</span> Spécificité liste</div>
+    <div class="nav-item" onclick="showQ(18)" id="nav-18"><span class="nav-num">18</span> Correction partie B</div>
+
+    <div class="section-title">Partie 3 — Skip lists</div>
+    <div class="nav-item" onclick="showQ(19)" id="nav-19"><span class="nav-num">19</span> sl_rechercher</div>
+    <div class="nav-item" onclick="showQ(20)" id="nav-20"><span class="nav-num">20</span> sl_mystere</div>
+    <div class="nav-item" onclick="showQ(21)" id="nav-21"><span class="nav-num">21</span> sl_ajoute — partie A</div>
+    <div class="nav-item" onclick="showQ(22)" id="nav-22"><span class="nav-num">22</span> sl_ajoute — partie B</div>
+    <div class="nav-item" onclick="showQ(23)" id="nav-23"><span class="nav-num">23</span> sl_ajoute — partie C</div>
+    <div class="nav-item" onclick="showQ(24)" id="nav-24"><span class="nav-num">24</span> Monte-Carlo / Las Vegas</div>
+    <div class="nav-item" onclick="showQ(25)" id="nav-25"><span class="nav-num">25</span> Complexité idéale</div>
+    <div class="nav-item" onclick="showQ(26)" id="nav-26"><span class="nav-num">26</span> Espérance niveau k</div>
+    <div class="nav-item" onclick="showQ(27)" id="nav-27"><span class="nav-num">27</span> Espérance niveau max</div>
+    <div class="nav-item" onclick="showQ(28)" id="nav-28"><span class="nav-num">28</span> Nœuds horizontaux</div>
+    <div class="nav-item" onclick="showQ(29)" id="nav-29"><span class="nav-num">29</span> Complexité moyenne</div>
+
+    <div class="section-title">Partie 4 — Syntaxe</div>
+    <div class="nav-item" onclick="showQ(30)" id="nav-30"><span class="nav-num">30</span> Règle C (clef)</div>
+    <div class="nav-item" onclick="showQ(31)" id="nav-31"><span class="nav-num">31</span> Règle V (valeur)</div>
+    <div class="nav-item" onclick="showQ(32)" id="nav-32"><span class="nav-num">32</span> Dérivation</div>
+    <div class="nav-item" onclick="showQ(33)" id="nav-33"><span class="nav-num">33</span> Automate</div>
+    <div class="nav-item" onclick="showQ(34)" id="nav-34"><span class="nav-num">34</span> Vérification automate</div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Welcome -->
+    <div id="welcome">
+      <div class="welcome-title">Correction détaillée</div>
+      <p class="welcome-sub">
+        Informatique I – Filière MPI – Concours Mines-Ponts 2025.<br>
+        Correction complète des 34 questions, enrichie des remarques officielles du jury.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-num">34</div>
+          <div class="stat-label">Questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Sections</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">3h</div>
+          <div class="stat-label">Durée</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">C</div>
+          <div class="stat-label">Langage</div>
+        </div>
+      </div>
+
+      <div class="part-overview">
+        <div class="part-card" onclick="showQ(1)">
+          <div class="part-card-num">Partie 1 — Questions 1–11</div>
+          <div class="part-card-title">Arbre Binaire de Recherche</div>
+          <div class="part-card-desc">Implémentation fonctionnelle immuable d'un ABR équilibré (AVL-like).</div>
+          <div class="part-card-qs">✦ Globalement bien réussie</div>
+        </div>
+        <div class="part-card" onclick="showQ(12)">
+          <div class="part-card-num">Partie 2 — Questions 12–18</div>
+          <div class="part-card-title">Ramasse-miettes</div>
+          <div class="part-card-desc">Algorithme mark-and-sweep pour gérer la mémoire automatiquement.</div>
+          <div class="part-card-qs">✦ Globalement bien réussie</div>
+        </div>
+        <div class="part-card" onclick="showQ(19)">
+          <div class="part-card-num">Partie 3 — Questions 19–29</div>
+          <div class="part-card-title">Skip Lists</div>
+          <div class="part-card-desc">Structure probabiliste avec analyse théorique de complexité.</div>
+          <div class="part-card-qs">⚠ Partie la plus difficile</div>
+        </div>
+        <div class="part-card" onclick="showQ(30)">
+          <div class="part-card-num">Partie 4 — Questions 30–34</div>
+          <div class="part-card-title">Analyse Syntaxique</div>
+          <div class="part-card-desc">Grammaires formelles et automates déterministes.</div>
+          <div class="part-card-qs">✦ Très bien réussie par ceux qui l'ont abordée</div>
+        </div>
+      </div>
+
+      <div style="margin-top:2rem; padding:1.2rem; background:var(--jury-bg); border:1px solid var(--jury-border); border-radius:8px;">
+        <div class="jury-label">Conseils généraux du jury</div>
+        <ul style="color:#c4aa70; font-size:0.9rem; margin-top:0.5rem;">
+          <li>Les codes attendus sont courts (< 10 lignes). Au-delà, suspecter une complexité excessive.</li>
+          <li>Ne pas imbriquer des fonctions en C (interdit, contrairement à OCaml).</li>
+          <li>Allouer avec <code style="color:var(--accent2)">malloc</code> dans le tas, pas dans la pile.</li>
+          <li>Vérifier systématiquement les retours d'allocation mémoire (<code style="color:var(--accent2)">assert</code>).</li>
+          <li>Numéroter clairement chaque question. Mettre le code en valeur.</li>
+          <li>Lire l'annexe des fonctions standard avant de coder.</li>
+          <li>Parcourir rapidement le sujet entier pour prioriser les parties accessibles.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ==================== QUESTION CARDS ==================== -->
+
+    <!-- Q1 -->
+    <div class="question-card" id="q-1">
+      <div class="q-header" onclick="toggleQ(1)">
+        <span class="q-num">Q1</span>
+        <span class="q-title">Représentation des chaînes de caractères en C — "arbre" en mémoire</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-1">
+        <div class="statement-box">
+          Expliquer comment une chaîne de caractères est représentée en mémoire en C. Combien d'octets pour "arbre" ?
+        </div>
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question globalement bien faite. La représentation en tableau de <code>char</code> est évoquée dans la grande majorité des copies. Cependant, <strong>trop de candidats oublient le caractère de fin de chaîne <code>'\0'</code></strong>.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>En C, une chaîne de caractères est représentée comme un <strong>tableau de</strong> <code>char</code> terminé par le caractère nul <code>'\0'</code> (valeur ASCII 0). Chaque <code>char</code> occupe exactement <strong>1 octet</strong>.</p>
+          <p>La chaîne <code>"arbre"</code> nécessite donc :</p>
+          <span class="math-block">|"arbre"| = 5 lettres + 1 caractère '\0' = <strong>6 octets</strong></span>
+          <p>En mémoire, les octets consécutifs sont :</p>
+          <pre>'a'(97)  'r'(114)  'b'(98)  'r'(114)  'e'(101)  '\0'(0)</pre>
+          <div class="tip">⚠ Ne jamais oublier le <code>'\0'</code> final — erreur classique dans les allocations (<code>malloc(strlen(s) + 1)</code>).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card" id="q-2">
+      <div class="q-header" onclick="toggleQ(2)">
+        <span class="q-num">Q2</span>
+        <span class="q-title">Représentation binaire et hexadécimale de 'a' (ASCII 97)</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-2">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien faite en général. La représentation binaire ne pose souvent aucun problème ; <strong>la représentation hexadécimale est moins maîtrisée</strong>.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p><span class="math">97 ÷ 2</span> par divisions successives :</p>
+          <span class="math-block">97 = 64 + 32 + 1 = 2⁶ + 2⁵ + 2⁰ → <strong>0110 0001</strong> en binaire</span>
+          <p>Pour l'hexadécimal : on regroupe les 8 bits par blocs de 4 :</p>
+          <span class="math-block">0110 → 6  |  0001 → 1  →  <strong>0x61</strong></span>
+          <div class="tip">Méthode rapide hex : 97 = 6×16 + 1. Quotient = 6, reste = 1 → <code>0x61</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card" id="q-3">
+      <div class="q-header" onclick="toggleQ(3)">
+        <span class="q-num">Q3</span>
+        <span class="q-title">Fonction copie_chaine</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-3">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question plutôt bien faite. Deux erreurs fréquentes : <strong>mauvaise taille d'allocation</strong> (oubli du +1 pour <code>'\0'</code>) et <strong>non-utilisation de <code>strcpy</code></strong> pourtant donnée en annexe — ceux qui l'ont réimplémentée à la main ont perdu du temps.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="ty">char</span>* <span class="fn">copie_chaine</span>(<span class="ty">char</span>* chaine) {
+    <span class="cm">/* assert(chaine != NULL) garanti par l'énoncé */</span>
+    <span class="ty">size_t</span> n = <span class="fn">strlen</span>(chaine);
+    <span class="ty">char</span>* copie = <span class="fn">malloc</span>(n + <span class="nu">1</span>); <span class="cm">/* +1 pour '\0' */</span>
+    <span class="fn">assert</span>(copie != <span class="kw">NULL</span>);
+    <span class="fn">strcpy</span>(copie, chaine);       <span class="cm">/* copie y compris '\0' */</span>
+    <span class="kw">return</span> copie;
+}</pre>
+          <div class="warn">Erreur classique : écrire <code>malloc(n)</code> au lieu de <code>malloc(n+1)</code> → buffer overflow sur le <code>'\0'</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card" id="q-4">
+      <div class="q-header" onclick="toggleQ(4)">
+        <span class="q-num">Q4</span>
+        <span class="q-title">Fonction abr_creer_noeud</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-4">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien faite. Il faut penser à utiliser <code>copie_chaine</code> pour le champ <code>clef</code>, et remplir <strong>tous</strong> les champs de la structure.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="ty">abrNoeud</span>* <span class="fn">abr_creer_noeud</span>(<span class="ty">char</span>* clef, <span class="ty">int</span> valeur,
+                              <span class="ty">abrNoeud</span>* fils_gauche,
+                              <span class="ty">abrNoeud</span>* fils_droit) {
+    <span class="ty">abrNoeud</span>* n = <span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="ty">abrNoeud</span>));
+    <span class="fn">assert</span>(n != <span class="kw">NULL</span>);
+    n->clef        = <span class="fn">copie_chaine</span>(clef); <span class="cm">/* copie propriétaire */</span>
+    n->valeur      = valeur;
+    n->fils_gauche = fils_gauche;          <span class="cm">/* pas de copie des sous-arbres */</span>
+    n->fils_droit  = fils_droit;
+    <span class="kw">return</span> n;
+}</pre>
+          <div class="tip">Les sous-arbres sont partagés (approche fonctionnelle immuable) : on ne les duplique pas.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="question-card" id="q-5">
+      <div class="q-header" onclick="toggleQ(5)">
+        <span class="q-num">Q5</span>
+        <span class="q-title">Fonction abr_equilibre</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-5">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question moyennement réussie. Il faut écrire une fonction auxiliaire <code>hauteur</code>. <strong>Erreur fréquente : le cas de base de la récursion est l'arbre <em>vide</em> (<code>NULL</code>), non un arbre à un nœud</strong>. Les fonctions imbriquées (style OCaml) sont interdites en C.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="cm">/* Fonction auxiliaire — NE PAS imbriquer dans abr_equilibre */</span>
+<span class="ty">int</span> <span class="fn">hauteur</span>(<span class="ty">abrNoeud</span>* noeud) {
+    <span class="kw">if</span> (noeud == <span class="kw">NULL</span>) <span class="kw">return</span> -<span class="nu">1</span>; <span class="cm">/* arbre vide → hauteur -1 */</span>
+    <span class="ty">int</span> hg = <span class="fn">hauteur</span>(noeud->fils_gauche);
+    <span class="ty">int</span> hd = <span class="fn">hauteur</span>(noeud->fils_droit);
+    <span class="kw">return</span> (hg > hd ? hg : hd) + <span class="nu">1</span>;
+}
+
+<span class="ty">int</span> <span class="fn">abr_equilibre</span>(<span class="ty">abrNoeud</span>* noeud) {
+    <span class="kw">if</span> (noeud == <span class="kw">NULL</span>) <span class="kw">return</span> <span class="nu">0</span>;
+    <span class="kw">return</span> <span class="fn">hauteur</span>(noeud->fils_gauche) - <span class="fn">hauteur</span>(noeud->fils_droit);
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="question-card" id="q-6">
+      <div class="q-header" onclick="toggleQ(6)">
+        <span class="q-num">Q6</span>
+        <span class="q-title">Complexité de abr_equilibre — amélioration</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-6">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien faite. Pas besoin de démontrer, juste d'énoncer la complexité linéaire. Un grand nombre de candidats ont pensé à l'ajout d'un champ <code>hauteur</code>.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p><strong>Complexité actuelle :</strong> <span class="math">O(N)</span> où N est le nombre de nœuds de l'arbre, car <code>hauteur</code> parcourt récursivement tous les nœuds.</p>
+          <p><strong>Amélioration :</strong> Stocker la hauteur directement dans chaque nœud en ajoutant un champ <code>int hauteur</code> à <code>abrNoeud</code>. Ce champ est mis à jour lors de chaque insertion/rotation. Ainsi <code>abr_equilibre</code> devient <span class="math">O(1)</span>.</p>
+          <pre><span class="cm">/* Avec champ hauteur mémoïsé */</span>
+<span class="ty">int</span> <span class="fn">abr_equilibre</span>(<span class="ty">abrNoeud</span>* noeud) {
+    <span class="ty">int</span> hg = noeud->fils_gauche ? noeud->fils_gauche->hauteur : -<span class="nu">1</span>;
+    <span class="ty">int</span> hd = noeud->fils_droit  ? noeud->fils_droit->hauteur  : -<span class="nu">1</span>;
+    <span class="kw">return</span> hg - hd;
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="question-card" id="q-7">
+      <div class="q-header" onclick="toggleQ(7)">
+        <span class="q-num">Q7</span>
+        <span class="q-title">Nombre minimal de nœuds dans un ABR équilibré de hauteur h</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-7">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          <strong>Question très mal traitée.</strong> La plupart ont confondu "arbre complet" et "arbre équilibré". Les rares copies ayant trouvé la récurrence liée au nombre d'or ont eu tous les points.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Soit <span class="math">N(h)</span> le nombre minimal de nœuds d'un ABR équilibré de hauteur <span class="math">h</span>.</p>
+          <p>Pour minimiser le nombre de nœuds à hauteur fixée, on construit un <strong>arbre d'Fibonacci</strong> (ou arbre AVL minimal) : un sous-arbre de hauteur <span class="math">h-1</span> et un de hauteur <span class="math">h-2</span> :</p>
+          <span class="math-block">N(h) = N(h-1) + N(h-2) + 1</span>
+          <p>Avec <span class="math">N(-1) = 0</span> et <span class="math">N(0) = 1</span>.</p>
+          <p>Cette récurrence est proche de celle de Fibonacci : <span class="math">N(h) ≈ φʰ / √5</span> où <span class="math">φ = (1+√5)/2 ≈ 1.618</span> (nombre d'or).</p>
+          <div class="tip">Approximation attendue : <strong>N(h) ≈ φʰ</strong> ou simplement <strong>N(h) croît exponentiellement en h</strong>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="question-card" id="q-8">
+      <div class="q-header" onclick="toggleQ(8)">
+        <span class="q-num">Q8</span>
+        <span class="q-title">Borne supérieure de la hauteur d'un ABR équilibré de taille N</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-8">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          <strong>Question très mal traitée</strong>, directement liée à Q7. Les copies traitant les arbres complets n'ont pas eu de points.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>De Q7 : <span class="math">N ≥ N(h) ≈ φʰ</span>, donc :</p>
+          <span class="math-block">φʰ ≤ N  ⟹  h ≤ log_φ(N) = log₂(N) / log₂(φ) ≈ 1.44 × log₂(N)</span>
+          <p>On obtient la borne :</p>
+          <span class="math-block"><strong>h = O(log N)</strong></span>
+          <p>Plus précisément : <span class="math">h ≤ 1.44 × log₂(N)</span>. Un ABR équilibré de N nœuds a toujours une hauteur logarithmique.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="question-card" id="q-9">
+      <div class="q-header" onclick="toggleQ(9)">
+        <span class="q-num">Q9</span>
+        <span class="q-title">Fonction abr_rechercher</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-9">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question plutôt bien traitée. Erreurs fréquentes : <strong>utilisation de <code>==</code> au lieu de <code>strcmp</code></strong> pour comparer des chaînes (compare des pointeurs), et ne pas exploiter la propriété de l'ABR (explorer les deux sous-arbres).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="ty">int</span> <span class="fn">abr_rechercher</span>(<span class="ty">abrNoeud</span>* noeud, <span class="ty">char</span>* clef) {
+    <span class="cm">/* clef toujours présente (garanti par l'énoncé) */</span>
+    <span class="fn">assert</span>(noeud != <span class="kw">NULL</span>);
+    <span class="ty">int</span> cmp = <span class="fn">strcmp</span>(clef, noeud->clef);
+    <span class="kw">if</span> (cmp == <span class="nu">0</span>) <span class="kw">return</span> noeud->valeur;
+    <span class="kw">if</span> (cmp  < <span class="nu">0</span>) <span class="kw">return</span> <span class="fn">abr_rechercher</span>(noeud->fils_gauche, clef);
+                   <span class="kw">return</span> <span class="fn">abr_rechercher</span>(noeud->fils_droit,  clef);
+}</pre>
+          <div class="warn"><code>strcmp</code> peut renvoyer toute valeur négative ou positive — ne tester que <code>== 0</code>, <code>&lt; 0</code>, pas nécessairement <code>-1</code> ou <code>+1</code>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="question-card" id="q-10">
+      <div class="q-header" onclick="toggleQ(10)">
+        <span class="q-num">Q10</span>
+        <span class="q-title">Complexité de abr_rechercher pour un arbre équilibré</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-10">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien traitée. La réponse a souvent été juste même pour ceux qui avaient traité le cas des arbres complets en Q8 (même ordre de grandeur).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>La recherche descend d'au plus <span class="math">h</span> niveaux dans l'arbre. D'après Q8, pour un ABR équilibré de taille N :</p>
+          <span class="math-block">Complexité de abr_rechercher = <strong>O(log N)</strong></span>
+          <p>Chaque appel récursif effectue un <code>strcmp</code> en <span class="math">O(|clef|)</span>, considéré constant si les clefs ont une longueur bornée.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q11 -->
+    <div class="question-card" id="q-11">
+      <div class="q-header" onclick="toggleQ(11)">
+        <span class="q-num">Q11</span>
+        <span class="q-title">Intérêt de maintenir l'équilibre d'un ABR</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-11">
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Sans équilibre, un ABR peut dégénérer en liste chaînée (ex. insertions en ordre croissant → hauteur N). Les opérations deviennent <span class="math">O(N)</span>.</p>
+          <p>Avec équilibre, la hauteur reste <span class="math">O(log N)</span>, garantissant <strong>recherche, insertion et suppression en O(log N)</strong> dans le pire cas — contre O(N) pour un ABR non équilibré.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q12 -->
+    <div class="question-card" id="q-12">
+      <div class="q-header" onclick="toggleQ(12)">
+        <span class="q-num">Q12</span>
+        <span class="q-title">Algorithme de marquage — nœuds marqués et libérés</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-12">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Très bien traitée pour la première partie. Pour la complexité, beaucoup ont écrit "O(n)" sans préciser <strong>de quel n il s'agit</strong> — ce n'est pas le même pour les deux algorithmes.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Variables globales référencées : <strong>a0</strong> et <strong>b1</strong>.</p>
+          <p><strong>Nœuds marqués</strong> (accessibles par clôture transitive) :</p>
+          <ul>
+            <li>Depuis <strong>a0</strong> : a0, a1, a2, a3 (tout l'arbre a)</li>
+            <li>Depuis <strong>b1</strong> : b1, b2, b3, b4 (sous-arbre de b1)</li>
+          </ul>
+          <p>→ Nœuds <strong>NON marqués</strong> (à libérer) : <strong>b0, c0, c2</strong></p>
+          <p><strong>Complexité :</strong></p>
+          <ul>
+            <li>Marquage : <span class="math">O(M)</span> où M = nombre de nœuds <em>accessibles</em> (on visite chaque nœud marqué une fois)</li>
+            <li>Libération : <span class="math">O(A)</span> où A = nombre total de nœuds <em>alloués</em> (on parcourt toute la liste)</li>
+          </ul>
+          <div class="tip">M ≤ A, et les deux sont différents — le jury insiste sur cette distinction.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q13 -->
+    <div class="question-card" id="q-13">
+      <div class="q-header" onclick="toggleQ(13)">
+        <span class="q-num">Q13</span>
+        <span class="q-title">Fonction rm_inserer_tete</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-13">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question plutôt bien traitée. Quelques candidats ont voulu insérer à la fin — complexité non constante, non conforme à l'énoncé.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="ty">rmListeMemoire</span>* <span class="fn">rm_inserer_tete</span>(<span class="ty">abrNoeud</span>* element,
+                                   <span class="ty">rmListeMemoire</span>* liste) {
+    <span class="ty">rmListeMemoire</span>* nouveau = <span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="ty">rmListeMemoire</span>));
+    <span class="fn">assert</span>(nouveau != <span class="kw">NULL</span>);
+    nouveau->element = element;
+    nouveau->suivant = liste;   <span class="cm">/* ancien premier devient deuxième */</span>
+    <span class="kw">return</span> nouveau;             <span class="cm">/* nouveau premier élément */</span>
+}</pre>
+          <div class="tip">Insertion en tête : O(1) — la donnée référencée par <code>liste</code> n'est pas modifiée.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q14 -->
+    <div class="question-card" id="q-14">
+      <div class="q-header" onclick="toggleQ(14)">
+        <span class="q-num">Q14</span>
+        <span class="q-title">Fonction rm_creer_rm</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-14">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question plutôt bien traitée. Peu de candidats ont correctement initialisé le tableau <code>arbres</code> (mettre toutes les cases à NULL).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="ty">RM</span>* <span class="fn">rm_creer_rm</span>(<span class="kw">void</span>) {
+    <span class="ty">RM</span>* rm = <span class="fn">malloc</span>(<span class="kw">sizeof</span>(<span class="ty">RM</span>));
+    <span class="fn">assert</span>(rm != <span class="kw">NULL</span>);
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i < MAX_NB_ARBRES; i++) {
+        rm->arbres[i] = <span class="kw">NULL</span>;  <span class="cm">/* initialisation explicite */</span>
+    }
+    rm->nb_elements    = <span class="nu">0</span>;
+    rm->premierElement = <span class="kw">NULL</span>;
+    <span class="kw">return</span> rm;
+}</pre>
+          <div class="warn">Ne pas utiliser <code>calloc</code> sans vérifier que NULL vaut bien 0 dans la représentation de la plateforme. La boucle d'initialisation est plus portable.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q15 -->
+    <div class="question-card" id="q-15">
+      <div class="q-header" onclick="toggleQ(15)">
+        <span class="q-num">Q15</span>
+        <span class="q-title">Marquer les nœuds accessibles — rm_marquer_elements_accessibles</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-15">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question moyennement réussie. La récursion est bien comprise, mais <strong>trop peu de candidats arrêtent le marquage dès qu'un nœud est déjà marqué</strong>. Sans cette optimisation, la complexité devient catastrophique (cycles éventuels ou partage de sous-arbres parcourus plusieurs fois).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="kw">void</span> <span class="fn">rm_marquer_elements_accessibles</span>(<span class="ty">abrNoeud</span>* element) {
+    <span class="kw">if</span> (element == <span class="kw">NULL</span>)        <span class="kw">return</span>; <span class="cm">/* arbre vide */</span>
+    <span class="kw">if</span> (element->marque == <span class="kw">true</span>) <span class="kw">return</span>; <span class="cm">/* déjà marqué → stop */</span>
+    element->marque = <span class="kw">true</span>;
+    <span class="fn">rm_marquer_elements_accessibles</span>(element->fils_gauche);
+    <span class="fn">rm_marquer_elements_accessibles</span>(element->fils_droit);
+}</pre>
+          <div class="tip">Le test <code>if (element->marque)</code> est crucial : il garantit O(M) où M = nombre de nœuds accessibles, même en présence de partage de sous-arbres.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q16 -->
+    <div class="question-card" id="q-16">
+      <div class="q-header" onclick="toggleQ(16)">
+        <span class="q-num">Q16</span>
+        <span class="q-title">Libérer la mémoire — Partie A de rm_recuperer</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-16">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question moyennement réussie. Il y a <strong>3 zones de mémoire à libérer</strong> dans un ordre précis. Erreur fréquente : libérer récursivement les descendants (hors-sujet ici, c'est le rôle du ramasse-miettes global).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Quand un nœud n'est pas marqué, il faut libérer :</p>
+          <ol style="padding-left:1.5rem; margin-bottom:1rem;">
+            <li>La chaîne <code>clef</code> (allouée par <code>copie_chaine</code>)</li>
+            <li>Le nœud ABR lui-même (<code>abrNoeud</code>)</li>
+            <li>Le maillon de liste (<code>rmListeMemoire</code>, référencé par <code>a_detruire</code>)</li>
+          </ol>
+          <pre><span class="cm">/* PARTIE A — libérer le nœud non marqué */</span>
+<span class="fn">free</span>(a_detruire->element->clef);  <span class="cm">/* 1. libérer la clef */</span>
+<span class="fn">free</span>(a_detruire->element);        <span class="cm">/* 2. libérer le nœud ABR */</span>
+<span class="fn">free</span>(a_detruire);                 <span class="cm">/* 3. libérer le maillon de liste */</span></pre>
+          <div class="warn">Libérer dans cet ordre précis. Après <code>free(a_detruire)</code>, ne plus accéder à <code>a_detruire->suivant</code> — c'est pourquoi <code>objet = a_detruire->suivant</code> est fait avant.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q17 -->
+    <div class="question-card" id="q-17">
+      <div class="q-header" onclick="toggleQ(17)">
+        <span class="q-num">Q17</span>
+        <span class="q-title">Spécificité des nœuds dans premierElement en fin de fonction</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-17">
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>À la fin de <code>rm_recuperer_elements_inaccessibles</code>, la liste référencée par <code>rm->premierElement</code> ne contient que les nœuds <strong>accessibles depuis les variables globales</strong> (ceux qui étaient marqués). Ces nœuds ne sont plus marqués (la marque a été effacée dans la partie B).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q18 -->
+    <div class="question-card" id="q-18">
+      <div class="q-header" onclick="toggleQ(18)">
+        <span class="q-num">Q18</span>
+        <span class="q-title">Correction de la Partie B — conserver les nœuds marqués</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-18">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question moyennement traitée. Repérer que <code>objets_conserves</code> n'est jamais modifié est facile. Le corriger correctement, beaucoup moins. L'utilisation de <code>rm_inserer_tete</code> entraîne une fuite mémoire (les anciens maillons ne sont pas libérés) → pénalisée.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p><strong>Problème :</strong> dans la partie B, <code>objets_conserves</code> n'est jamais mis à jour — la liste des nœuds marqués est donc toujours vide à la fin.</p>
+          <pre><span class="cm">/* PARTIE B corrigée — conserver le maillon dans la nouvelle liste */</span>
+objet->element->marque = <span class="kw">false</span>;     <span class="cm">/* effacer la marque */</span>
+<span class="ty">rmListeMemoire</span>* a_garder = objet;
+objet = a_garder->suivant;
+a_garder->suivant = objets_conserves; <span class="cm">/* chaîner en tête */</span>
+objets_conserves  = a_garder;         <span class="cm">/* avancer la tête */</span></pre>
+          <div class="tip">On réutilise le maillon existant — pas besoin de <code>malloc</code> ni de <code>free</code>, donc pas de fuite mémoire.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q19 -->
+    <div class="question-card" id="q-19">
+      <div class="q-header" onclick="toggleQ(19)">
+        <span class="q-num">Q19</span>
+        <span class="q-title">Fonction sl_rechercher dans une skip list</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-19">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          <strong>Question rarement bien réussie.</strong> Beaucoup de codes non aboutis ou n'exploitant pas la structure de skip list (complexité dégradée au niveau d'une liste chaînée classique).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Algorithme : partir de la sentinelle au niveau le plus haut, descendre à chaque fois qu'on ne peut pas avancer.</p>
+          <pre><span class="ty">int</span> <span class="fn">sl_rechercher</span>(<span class="ty">slListe</span>* liste, <span class="ty">char</span>* clef) {
+    <span class="ty">slNoeud</span>* courant = liste->sentinelle;
+    <span class="cm">/* Partir du niveau le plus élevé */</span>
+    <span class="kw">for</span> (<span class="ty">int</span> i = liste->niveau_actuel; i >= <span class="nu">0</span>; i--) {
+        <span class="cm">/* Avancer tant que le nœud suivant est < clef */</span>
+        <span class="kw">while</span> (courant->suivant_par_niveau[i] != <span class="kw">NULL</span> &&
+               <span class="fn">strcmp</span>(courant->suivant_par_niveau[i]->clef, clef) < <span class="nu">0</span>) {
+            courant = courant->suivant_par_niveau[i];
+        }
+    }
+    <span class="cm">/* Au niveau 0, le nœud suivant est le candidat */</span>
+    courant = courant->suivant_par_niveau[<span class="nu">0</span>];
+    <span class="kw">if</span> (courant != <span class="kw">NULL</span> && <span class="fn">strcmp</span>(courant->clef, clef) == <span class="nu">0</span>) {
+        <span class="kw">return</span> courant->valeur;
+    }
+    <span class="kw">return</span> -<span class="nu">1</span>; <span class="cm">/* non trouvé */</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q20 -->
+    <div class="question-card" id="q-20">
+      <div class="q-header" onclick="toggleQ(20)">
+        <span class="q-num">Q20</span>
+        <span class="q-title">Propriétés de sl_mystere</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-20">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien traitée dans l'ensemble, mais les réponses manquaient souvent de précision. <strong>La valeur ne suit pas exactement une loi géométrique</strong> car 0 peut être renvoyé, et la valeur est bornée par MAX_NIVEAU.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p><code>sl_mystere()</code> renvoie un entier aléatoire <span class="math">niveau ∈ {0, 1, …, MAX_NIVEAU}</span> avec les propriétés suivantes :</p>
+          <ul>
+            <li><span class="math">P(niveau = 0) = 1/2</span> (premier tirage pair)</li>
+            <li><span class="math">P(niveau = k) = (1/2)ᵏ</span> pour <span class="math">k &lt; MAX_NIVEAU</span></li>
+            <li><span class="math">P(niveau = MAX_NIVEAU) = (1/2)^MAX_NIVEAU</span> (troncature)</li>
+          </ul>
+          <p>C'est une <strong>loi géométrique tronquée</strong> à MAX_NIVEAU, de paramètre p = 1/2.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q21 -->
+    <div class="question-card" id="q-21">
+      <div class="q-header" onclick="toggleQ(21)">
+        <span class="q-num">Q21</span>
+        <span class="q-title">sl_ajoute_valeur — Partie A : trouver les nœuds à mettre à jour</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-21">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question rarement très bien traitée. Les candidats ayant réussi Q19 ont souvent réussi celle-ci. <strong>Parcourir tous les niveaux depuis la sentinelle sans mémoriser le prédécesseur par niveau a été pénalisé.</strong>
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="cm">/* PARTIE A — trouver le prédécesseur par niveau */</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = liste->niveau_actuel; i >= <span class="nu">0</span>; i--) {
+    <span class="kw">while</span> (courant->suivant_par_niveau[i] != <span class="kw">NULL</span> &&
+           <span class="fn">strcmp</span>(courant->suivant_par_niveau[i]->clef, clef) < <span class="nu">0</span>) {
+        courant = courant->suivant_par_niveau[i];
+    }
+    noeuds_a_mettre_a_jour[i] = courant; <span class="cm">/* prédécesseur au niveau i */</span>
+}</pre>
+          <div class="tip"><code>noeuds_a_mettre_a_jour[i]</code> contient, pour chaque niveau i, le nœud après lequel le nouveau nœud devra être inséré.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q22 -->
+    <div class="question-card" id="q-22">
+      <div class="q-header" onclick="toggleQ(22)">
+        <span class="q-num">Q22</span>
+        <span class="q-title">sl_ajoute_valeur — Partie B : préparer la sentinelle pour les nouveaux niveaux</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-22">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          <strong>Question souvent mal comprise.</strong> Deux actions requises : placer la sentinelle dans <code>noeuds_a_mettre_a_jour</code> pour les nouveaux niveaux, et mettre à jour <code>niveau_actuel</code>.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="cm">/* PARTIE B — nouveaux niveaux : la sentinelle précède tout */</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = liste->niveau_actuel + <span class="nu">1</span>; i <= niveau; i++) {
+    noeuds_a_mettre_a_jour[i] = liste->sentinelle;
+}
+liste->niveau_actuel = niveau; <span class="cm">/* mettre à jour le niveau courant */</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q23 -->
+    <div class="question-card" id="q-23">
+      <div class="q-header" onclick="toggleQ(23)">
+        <span class="q-num">Q23</span>
+        <span class="q-title">sl_ajoute_valeur — Partie C : insérer le nouveau nœud</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-23">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question moyennement bien traitée. La cohérence avec les réponses aux parties A et B est prise en compte dans la notation.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <pre><span class="cm">/* PARTIE C — insérer nouveau_noeud à chaque niveau 0..niveau */</span>
+<span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i <= niveau; i++) {
+    <span class="cm">/* Insertion entre noeuds_a_mettre_a_jour[i] et son successeur */</span>
+    nouveau_noeud->suivant_par_niveau[i] =
+        noeuds_a_mettre_a_jour[i]->suivant_par_niveau[i];
+    noeuds_a_mettre_a_jour[i]->suivant_par_niveau[i] = nouveau_noeud;
+}</pre>
+          <div class="tip">L'ordre est important : sauvegarder le successeur avant de l'écraser.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q24 -->
+    <div class="question-card" id="q-24">
+      <div class="q-header" onclick="toggleQ(24)">
+        <span class="q-num">Q24</span>
+        <span class="q-title">Skip list : algorithme Monte-Carlo ou Las Vegas ?</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-24">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien traitée, mais certains n'ont pas su distinguer les deux types d'algorithmes probabilistes.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Les skip lists sont un algorithme de type <strong>Las Vegas</strong>.</p>
+          <ul>
+            <li><strong>Las Vegas</strong> : le résultat est toujours <em>correct</em>, mais le temps d'exécution est aléatoire (il varie selon les tirages aléatoires).</li>
+            <li><strong>Monte-Carlo</strong> : le temps d'exécution est <em>fixe</em>, mais le résultat peut être incorrect avec une certaine probabilité.</li>
+          </ul>
+          <p>Ici, <code>sl_rechercher</code> renvoie toujours la bonne valeur (ou -1 si absente). Seule la performance (hauteur de la skip list) dépend du hasard. → Las Vegas.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q25 -->
+    <div class="question-card" id="q-25">
+      <div class="q-header" onclick="toggleQ(25)">
+        <span class="q-num">Q25</span>
+        <span class="q-title">Complexité dans une skip list idéale</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-25">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question rarement bien traitée. Il fallait d'abord montrer que le nombre de niveaux est logarithmique, puis que chaque niveau se parcourt en temps constant.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Dans une skip list idéale de n éléments, le niveau k contient <span class="math">n/2ᵏ</span> éléments.</p>
+          <p>Le niveau maximal vérifie <span class="math">n/2^L = 1 ⟹ L = log₂(n)</span>.</p>
+          <p>Lors d'une recherche, à chaque niveau on parcourt au plus 2 nœuds (puisque les éléments sont idéalement répartis) avant de descendre d'un niveau.</p>
+          <span class="math-block">Coût total ≈ 2 × L = 2 × log₂(n) = <strong>O(log n)</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q26 -->
+    <div class="question-card" id="q-26">
+      <div class="q-header" onclick="toggleQ(26)">
+        <span class="q-num">Q26</span>
+        <span class="q-title">Espérance du nombre d'éléments au niveau k</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-26">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question rarement traitée. Il faut reconnaître une loi binomiale de paramètres n et pₖ.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Chaque élément est présent au niveau k avec probabilité <span class="math">pₖ = (1/2)ᵏ</span> (indépendamment).</p>
+          <p>Le nombre d'éléments au niveau k suit donc une loi <span class="math">Binomiale(n, pₖ)</span>, d'espérance :</p>
+          <span class="math-block">E[Nₖ] = n × pₖ = <strong>n / 2ᵏ</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q27 -->
+    <div class="question-card" id="q-27">
+      <div class="q-header" onclick="toggleQ(27)">
+        <span class="q-num">Q27</span>
+        <span class="q-title">Espérance du niveau le plus haut</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-27">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question très mathématique, <strong>moins de 10 copies</strong> l'ont réussie. Nécessite la loi de la variable max de n géométriques tronquées + lien espérance/fonction de répartition.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Soit <span class="math">Lᵢ</span> le niveau de l'élément i (loi géométrique tronquée à MAX_NIVEAU, paramètre 1/2). Le niveau maximum est <span class="math">L = max(L₁, …, Lₙ)</span>.</p>
+          <p><span class="math">P(L < k) = P(tous les Lᵢ < k) = (1 - pₖ)ⁿ ≈ (1 - 2⁻ᵏ)ⁿ</span></p>
+          <p>En utilisant le lien entre espérance et fonction de répartition complémentaire, et en résolvant <span class="math">n × 2⁻ᵏ = 1</span> pour trouver le seuil :</p>
+          <span class="math-block">E[L] = <strong>Θ(log₂ n)</strong></span>
+          <p>(résultat admis dans la suite)</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q28 -->
+    <div class="question-card" id="q-28">
+      <div class="q-header" onclick="toggleQ(28)">
+        <span class="q-num">Q28</span>
+        <span class="q-title">Nombre moyen de nœuds parcourus horizontalement par niveau</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-28">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question rarement traitée et encore plus rarement avec la rigueur suffisante.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Lors de la descente d'un niveau k à k-1, on remonte le chemin en sens inverse. Le nombre de nœuds parcourus horizontalement au niveau k est le nombre de nœuds entre deux éléments de niveau ≥ k+1.</p>
+          <p>Comme chaque nœud du niveau k est présent au niveau k+1 avec probabilité 1/2, le nombre attendu de nœuds parcourus entre deux nœuds de niveau k+1 est une loi géométrique d'espérance 2.</p>
+          <span class="math-block">E[nœuds parcourus au niveau k] = <strong>O(1)</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q29 -->
+    <div class="question-card" id="q-29">
+      <div class="q-header" onclick="toggleQ(29)">
+        <span class="q-num">Q29</span>
+        <span class="q-title">Complexité moyenne de la recherche dans une skip list</span>
+        <span class="q-badge badge-hard">Difficile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-29">
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>D'après Q27 : le nombre de niveaux est <span class="math">O(log n)</span> en espérance.<br>
+          D'après Q28 : chaque niveau est parcouru en <span class="math">O(1)</span> en espérance.</p>
+          <span class="math-block">Complexité moyenne = O(log n) niveaux × O(1) par niveau = <strong>O(log n)</strong></span>
+          <p>La skip list atteint ainsi la même complexité moyenne qu'un ABR équilibré, mais sans rotation ni rééquilibrage déterministe.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q30 -->
+    <div class="question-card" id="q-30">
+      <div class="q-header" onclick="toggleQ(30)">
+        <span class="q-num">Q30</span>
+        <span class="q-title">Règle de production C pour une clef</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-30">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question très bien traitée — presque tous les candidats l'ayant abordée l'ont réussie.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Une clef est une suite finie <strong>non vide</strong> de lettres minuscules :</p>
+          <pre>C → L | L C</pre>
+          <p>Autrement dit :</p>
+          <ul>
+            <li><code>C → L</code> : une seule lettre (base)</li>
+            <li><code>C → L C</code> : une lettre suivie d'une clef (récursion)</li>
+          </ul>
+          <div class="tip">La règle doit garantir au moins une lettre — éviter <code>C → ε | L C</code> qui autorise la clef vide.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q31 -->
+    <div class="question-card" id="q-31">
+      <div class="q-header" onclick="toggleQ(31)">
+        <span class="q-num">Q31</span>
+        <span class="q-title">Règle de production V pour une valeur entière</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-31">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question plutôt bien traitée. Les règles non déterministes n'ont pas été acceptées. L'enjeu : <strong>traiter le cas du zéro séparément</strong> (pas de zéro non significatif).
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>Une valeur est un entier non signé sans zéro non significatif :</p>
+          <pre>V → 0 | M | M D
+D → N | N D
+
+où  N → 0|1|...|9    (tout chiffre)
+    M → 1|...|9      (chiffre non nul)</pre>
+          <p>Ainsi : <code>V → 0</code> pour le cas particulier zéro, et <code>V → M D*</code> pour les entiers > 0.</p>
+          <div class="tip">La règle <code>V → N D*</code> serait non déterministe (0 ou 07 ambigus) → refusée par le jury.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q32 -->
+    <div class="question-card" id="q-32">
+      <div class="q-header" onclick="toggleQ(32)">
+        <span class="q-num">Q32</span>
+        <span class="q-title">Arbre de dérivation de {id:5,valeur:12,ok:0} et {james:007}</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-32">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question plutôt bien traitée. Certains ne dessinent pas l'arbre complet.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p><strong>{id:5,valeur:12,ok:0}</strong> → appartient au langage. Dérivation :</p>
+          <pre>T → {S} → {K,S} → {K,K,S} → {K,K,K}
+  → {C:V, C:V, C:V}
+  → {id:5, valeur:12, ok:0}  ✓</pre>
+          <p><strong>{james:007}</strong> → <strong>N'appartient PAS</strong> au langage car <code>007</code> contient des zéros non significatifs. La règle V n'admet pas de dérivation pour <code>007</code> (seul <code>0</code> ou <code>7</code> ou <code>7x...</code>).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q33 -->
+    <div class="question-card" id="q-33">
+      <div class="q-header" onclick="toggleQ(33)">
+        <span class="q-num">Q33</span>
+        <span class="q-title">Automate déterministe pour le langage T</span>
+        <span class="q-badge badge-med">Moyen</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-33">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question bien traitée pour ceux qui l'ont abordée. Seuls les automates déterministes acceptés. Gérer le zéro à part reste l'enjeu principal.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p>États de l'automate :</p>
+          <div class="automaton">
+            <table>
+              <tr><th>État</th><th>Description</th><th>{</th><th>a-z</th><th>:</th><th>0</th><th>1-9</th><th>0-9</th><th>,</th><th>}</th></tr>
+              <tr><td class="start">q0 (init)</td><td>Start</td><td>q1</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>q1</td><td>Après {</td><td>—</td><td>q2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>q2</td><td>Dans clef</td><td>—</td><td>q2</td><td>q3</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>q3</td><td>Après :</td><td>—</td><td>—</td><td>—</td><td>q5</td><td>q4</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>q4</td><td>Dans valeur &gt;0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>q4</td><td>q1</td><td class="accept">qf</td></tr>
+              <tr><td>q5</td><td>Valeur = 0</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>q1</td><td class="accept">qf</td></tr>
+              <tr><td class="accept">qf (accept)</td><td>Final après }</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </table>
+          </div>
+          <div class="tip">État q5 représente le cas où la valeur est exactement 0 — il ne permet pas de lire d'autres chiffres (évite les zéros non significatifs).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q34 -->
+    <div class="question-card" id="q-34">
+      <div class="q-header" onclick="toggleQ(34)">
+        <span class="q-num">Q34</span>
+        <span class="q-title">Vérification de l'automate sur des exemples</span>
+        <span class="q-badge badge-easy">Facile</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="q-body" id="qb-34">
+        <div class="jury-box">
+          <div class="jury-label">📋 Remarque du jury</div>
+          Question correctement traitée. Nécessite de la précision. Les candidats ayant répondu honnêtement sur l'état problématique de leur automate ont obtenu des points.
+        </div>
+        <div class="answer-section">
+          <h4>✦ Correction</h4>
+          <p><strong>{code:102}</strong> : q0 →{→ q1 →c→ q2 →o→ q2 →d→ q2 →e→ q2 →:→ q3 →1→ q4 →0→ q4 →2→ q4 →}→ <span style="color:var(--green)">qf ✓</span></p>
+          <p><strong>{v:0}</strong> : q0 →{→ q1 →v→ q2 →:→ q3 →0→ q5 →}→ <span style="color:var(--green)">qf ✓</span></p>
+          <p><strong>{a:1,b:2}</strong> : q0→{→q1→a→q2→:→q3→1→q4→,→q1→b→q2→:→q3→2→q4→}→ <span style="color:var(--green)">qf ✓</span></p>
+          <p><strong>{james:007}</strong> : q0→{→q1→j→q2→a→q2→m→q2→e→q2→s→q2→:→q3→0→q5 → chiffre '0' non accepté depuis q5 → <span style="color:var(--red)">bloqué / rejeté ✗</span></p>
+          <div class="tip">Le rejet de {james:007} confirme que l'automate reconnaît correctement l'interdiction des zéros non significatifs.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let currentQ = null;
+
+  function showWelcome() {
+    document.getElementById('welcome').style.display = 'block';
+    document.querySelectorAll('.question-card').forEach(c => c.style.display = 'none');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('nav-welcome').classList.add('active');
+    currentQ = null;
+  }
+
+  function showQ(n) {
+    document.getElementById('welcome').style.display = 'none';
+    document.querySelectorAll('.question-card').forEach(c => c.style.display = 'none');
+    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+
+    const card = document.getElementById('q-' + n);
+    if (card) {
+      card.style.display = 'block';
+      // Auto-open the body
+      const header = card.querySelector('.q-header');
+      const body = card.querySelector('.q-body');
+      header.classList.add('open');
+      body.classList.add('open');
+    }
+
+    const navEl = document.getElementById('nav-' + n);
+    if (navEl) navEl.classList.add('active');
+    currentQ = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleQ(n) {
+    const header = document.querySelector(`#q-${n} .q-header`);
+    const body = document.getElementById('qb-' + n);
+    header.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' && currentQ && currentQ < 34) showQ(currentQ + 1);
+    if (e.key === 'ArrowLeft' && currentQ && currentQ > 1) showQ(currentQ - 1);
+    if (e.key === 'Escape') showWelcome();
+  });
+</script>
+</body>
+</html>
